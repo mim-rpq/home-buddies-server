@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
+const { use } = require('react');
 const app = express();
 const port = process.env.PORT || 8000;
 
@@ -53,6 +54,18 @@ async function run() {
             res.send(result)
         })
 
+        app.get('roommates/user', async(req, res)=>{
+            const userEmail = req.query.email;
+            if(!userEmail) return res.status(404).send({ error: 'Email required' });
+            const query = {userEmail};
+
+            const result = await roommatesCollection.find(query).toArray();
+            res.send(result)
+
+
+
+        })
+
         app.post('/roommates', async (req, res) => {
             const newRoommate = req.body;
             const result = await roommatesCollection.insertOne(newRoommate);
@@ -69,7 +82,7 @@ async function run() {
             res.send(result);
         });
 
-
+    
 
 
 
