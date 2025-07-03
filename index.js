@@ -46,12 +46,12 @@ async function run() {
             res.send(result)
         })
 
-        app.get('/roommates/user', async(req, res)=>{
+        app.get('/roommates/user', async (req, res) => {
             const userEmail = req.query.email;
-            const query = {userEmail};
+            const query = { userEmail };
 
             const result = await roommatesCollection.find(query).toArray();
-            console.log(result,'result is');
+            console.log(result, 'result is');
             res.send(result)
 
 
@@ -64,9 +64,9 @@ async function run() {
             const result = await roommatesCollection.findOne(query);
             res.send(result)
         })
-        
 
-        
+
+
 
         app.post('/roommates', async (req, res) => {
             const newRoommate = req.body;
@@ -84,7 +84,15 @@ async function run() {
             res.send(result);
         });
 
-    
+        app.delete('/roommates/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) };
+            const result= await roommatesCollection.deleteOne(query);
+            res.send(result);
+
+        })
+
+
 
 
 
