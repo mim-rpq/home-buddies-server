@@ -2,7 +2,6 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
-const { use } = require('react');
 const app = express();
 const port = process.env.PORT || 8000;
 
@@ -28,7 +27,7 @@ async function run() {
         // Connect the client to the server	(optional starting in v4.7)
         await client.connect();
 
-        const roommatesCollection = client.db('roommateDB').collection('roommates');
+        const roommatesCollection = client.db('listingDB').collection('roommates');
         app.get('/roommates', async (req, res) => {
             const query = { availability: "available" };
             const options = {
@@ -47,24 +46,27 @@ async function run() {
             res.send(result)
         })
 
+        app.get('/roommates/user', async(req, res)=>{
+            const userEmail = req.query.email;
+            const query = {userEmail};
+
+            const result = await roommatesCollection.find(query).toArray();
+            console.log(result,'result is');
+            res.send(result)
+
+
+
+        })
+
         app.get('/roommates/:id', async (req, res) => {
             const id = req.params.id;
             const query = { _id: new ObjectId(id) };
             const result = await roommatesCollection.findOne(query);
             res.send(result)
         })
+        
 
-        app.get('roommates/user', async(req, res)=>{
-            const userEmail = req.query.email;
-            if(!userEmail) return res.status(404).send({ error: 'Email required' });
-            const query = {userEmail};
-
-            const result = await roommatesCollection.find(query).toArray();
-            res.send(result)
-
-
-
-        })
+        
 
         app.post('/roommates', async (req, res) => {
             const newRoommate = req.body;
@@ -97,8 +99,8 @@ async function run() {
 
 
         // Send a ping to confirm a successful connection
-        // await client.db("admin").command({ ping: 1 });
-        // console.log("Pinged your deployment. You successfully connected to MongoDB!");
+        await client.db("admin").command({ ping: 1 });
+        console.log("Pinged your deployment. You successfully connected to MongoDB!");
     } finally {
         // Ensures that the client will close when you finish/error
         // await client.close();
