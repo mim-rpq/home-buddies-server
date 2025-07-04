@@ -74,6 +74,19 @@ async function run() {
             res.send(result)
 
         })
+
+        app.put('/roommates/:id', async(req, res)=>{
+            const id = req.params.id;
+            const filter ={_id: new ObjectId(id)}
+            const options ={ upsert : true};
+            const updatedListing = req.body
+            const updatedDoc ={
+                $set: updatedListing
+            }
+
+            const result = await roommatesCollection.updateOne(filter, updatedDoc, options);
+            res.send(result)
+        })
         app.patch('/roommates/like/:id', async (req, res) => {
             const id = req.params.id;
             const { likeCount } = req.body;
